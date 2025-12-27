@@ -1,6 +1,5 @@
 services:
   asa-watchdog:
-    build: .
     image: 3azmeo/pelican-asa-watchdog:latest
     container_name: pelican-asa-watchdog
     restart: unless-stopped
