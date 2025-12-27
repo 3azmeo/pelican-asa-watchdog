@@ -1,0 +1,55 @@
+services:
+  asa-watchdog:
+    build: .
+    image: 3azmeo/pelican-asa-watchdog:latest
+    container_name: pelican-asa-watchdog
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Kuwait
+      
+      # --- Pelican Panel Connection (REQUIRED) ---
+      - PELICAN_URL=https://example.com
+      - PELICAN_API_KEY=pacc_YOUR_KEY
+      - PELICAN_SSL_VERIFY=true
+      
+      # --- Timeouts (IN MINUTES) ---
+      # Time to ignore server checks after boot (Set to 0 to disable)
+      - STARTUP_GRACE_PERIOD_MINUTES=6
+      # Time to kill server if stuck at 'starting' state via API
+      - STUCK_STARTING_TIMEOUT_MINUTES=7
+      
+      # --- Strike System (For Running Servers) ---
+      - MAX_STRIKES=3
+      # Time in seconds between strikes (Keep this in seconds for precision)
+      - STRIKE_INTERVAL_SECONDS=60
+      - ZOMBIE_CPU_THRESHOLD=2.0
+      
+      # --- Features Toggles ---
+      - ENABLE_WATCHDOG=true
+      - ENABLE_AUTO_UPDATE=true
+      - ENABLE_MAINTENANCE=true
+      - ENABLE_GLOBAL_INI=true
+      - ENABLE_DISCORD=false
+      - ENABLE_ZOMBIE_CHECK=true
+      
+      # --- Auto Update Settings ---
+      - ASA_API_REPO_URL=https://api.github.com/repos/ArkServerApi/AsaApi/releases/latest
+      - ASA_LOADER_REPO_URL=https://api.github.com/repos/ArkServerApi/AsaApiLoader/releases/latest
+      - AUTO_RESTART_ON_UPDATE=false
+      # Duration in MINUTES
+      - AUTO_RESTART_DURATION_MINUTES=30
+      
+      # --- Maintenance Schedule (24h Format) ---
+      - MAINTENANCE_SCHEDULE=07:00-07:50,19:00-19:50
+      
+      # --- Notifications ---
+      - DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+      
+      # --- Network ---
+      - RCON_HOST_IP=192.168.1.1
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /clusters/asa-api:/clusters/asa-api
+      - /clusters/asa-ini-config:/clusters/asa-ini-config
+      - ./logs:/app/logs
